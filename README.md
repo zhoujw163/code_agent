@@ -1,0 +1,6 @@
+
+使用SDK调用时需配置的base_url：
+https://dashscope.aliyuncs.com/compatible-mode/v1
+
+使用HTTP方式调用时需配置的endpoint：
+POST https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions
