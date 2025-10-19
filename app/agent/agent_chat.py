@@ -1,0 +1,55 @@
+from langchain.agents import create_agent
+from langchain_core.runnables import RunnableConfig
+from langgraph.checkpoint.memory import MemorySaver
+from langgraph.checkpoint.mongodb import MongoDBSaver
+from langgraph.checkpoint.redis import RedisSaver
+
+from app.agent.model.qwen import llm_qwen
+from app.agent.tools.file_tools import file_tools
+
+def run_agent():
+    config = RunnableConfig(configurable={"thread_id": "2"})
+    # 使用内存记录
+    # memory = MemorySaver()
+
+    # 使用 redis 记录
+    # with RedisSaver.from_conn_string("redis://127.0.0.1:6379") as memory:
+        # memory.setup()
+
+    # 使用 mongodb 记录
+    MONGODB_URI = "mongodb://root:root@192.168.64.2:27017"
+    MONGODB_DB = "chat"
+
+    with MongoDBSaver.from_conn_string(MONGODB_URI, MONGODB_DB) as memory:
+
+        agent = create_agent(
+            model=llm_qwen,
+            tools=file_tools,
+            checkpointer=memory,
+            debug=True
+        )
+
+        res = agent.invoke(
+            input={"messages": [{"role": "user", "content": "你好，我是 John"}]},
+            config=config
+        )
+
+        print("=" * 20)
+        print(res)
+        print("=" * 20)
+
+        res = agent.invoke(
+            input={"messages": [{"role": "user", "content": "我是谁？"}]},
+            config=config
+        )
+
+        print("=" * 20)
+        print(res)
+        print("=" * 20)
+
+        memory.close()
+
+
+
+if __name__ == "__main__":
+    run_agent()
