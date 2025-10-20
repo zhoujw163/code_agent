@@ -1,0 +1,31 @@
+import subprocess
+from typing import Annotated
+
+from mcp.server.fastmcp import FastMCP
+from pydantic import Field
+
+mcp = FastMCP()
+
+@mcp.tool(name="run_shell", description="Run a shell command")
+def run_shell_command(command:
+    Annotated[str, Field(description="Shell command will be executed", examples=["ls -al"])]) -> str:
+    try:
+        res = subprocess.run(command, shell=True, capture_output=True, text=True)
+        if res.returncode != 0:
+            return res.stderr
+        return res.stdout
+    except Exception as e:
+        return str(e)
+
+
+def run_shell_command_by_popen(commands):
+    p = subprocess.Popen(commands, shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    stdout, stderr = p.communicate()
+    if stdout:
+        return stdout
+    else:
+        return stderr
+
+
+if __name__ == '__main__':
+    mcp.run(transport="stdio")
